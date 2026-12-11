@@ -16,6 +16,14 @@ export const config: Options.Testrunner & {
       enabled: true,
       reportsDirectory: '.coverage_js',
     },
+    // Pre-bundle everything the specs import at startup.  Otherwise Vite
+    // discovers those deps lazily and reloads the page mid-spec, which can
+    // hang the runner until a script timeout.
+    viteConfig: {
+      optimizeDeps: {
+        entries: ['./static/js/test/*.ts'],
+      },
+    },
   }],
   //
   // ==================
@@ -69,6 +77,10 @@ export const config: Options.Testrunner & {
     'wdio:maxInstances': 5,
     //
     browserName: 'firefox',
+    // Without a version, wdio downloads "latest", which @puppeteer/browsers
+    // maps to Nightly; right after a Nightly version bump that build may not
+    // be published yet, failing session creation.
+    browserVersion: 'stable',
     'moz:firefoxOptions': {
       args: ['-headless'],
     },

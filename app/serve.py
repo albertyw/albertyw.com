@@ -6,6 +6,7 @@ from flask import (
     Flask,
     Response,
     got_request_exception,
+    jsonify,
     render_template,
 )
 from flask_sitemap import Sitemap
@@ -71,16 +72,24 @@ app.register_blueprint(handlers)
 app.register_blueprint(conference_handlers)
 
 
-file_cache: dict[str, str] = {}
+def read_template_file(filename: str) -> str:
+    filepath = Path(app.root_path) / str(app.template_folder) / filename
+    with open(filepath, 'r') as f:
+        return f.read()
+
+
+# Read at import so that gunicorn's preload_app shares one copy across workers
+file_cache = {
+    filename: read_template_file(filename)
+    for filename in [
+        'wellknown/security.txt',
+        'wellknown/humans.txt',
+    ]
+}
+
+
 def cached_send_file(filename: str) -> Response:
-    filedata = file_cache.get(filename)
-    if not filedata:
-        filepath = Path(app.root_path) / str(app.template_folder) / filename
-        with open(filepath, 'r') as f:
-            filedata = f.read()
-        file_cache[filename] = filedata
-    response = Response(filedata, mimetype='text/plain')
-    return response
+    return Response(file_cache[filename], mimetype='text/plain')
 
 
 @app.route("/robots.txt")
@@ -103,7 +112,7 @@ def humans() -> Response:
 
 @app.route("/health")
 def health() -> Response:
-    return Response('{"status": "ok"}', mimetype='text/json')
+    return jsonify(status='ok')
 
 
 @app.errorhandler(404)

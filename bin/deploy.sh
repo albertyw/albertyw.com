@@ -24,6 +24,7 @@ if [ -n "$DEPLOY_BRANCH" ]; then
 fi
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 VERSION="$(git describe --always)"
+COMMIT="$(git rev-parse HEAD)"
 
 # Download static files
 bin/download_static_files.sh
@@ -33,6 +34,7 @@ docker build \
     --pull \
     --tag "$CONTAINER:$BRANCH" \
     --build-arg GIT_VERSION="$VERSION" \
+    --build-arg GIT_COMMIT="$COMMIT" \
     --build-arg GIT_BRANCH="$BRANCH" \
     .
 docker network inspect "$NETWORK" &>/dev/null ||
