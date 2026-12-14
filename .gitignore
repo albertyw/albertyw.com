@@ -79,5 +79,8 @@ target/
 node_modules
 .coverage_js
 
+# Container-managed copy of static files (see bin/start.sh)
+/static/mount/
+
 static/gen/resume.pdf
 static/notes/20260926-0504-timezone-boundaries.png
